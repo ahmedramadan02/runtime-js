@@ -67,3 +67,17 @@ if (!(lines.length === 1 || lines[0] === 'some text'))
 // if used standalone, `await yowaspRuntimeTest.run();` must be invoked first
 if ((yowaspRuntimeTest.run(['share/foo.txt', 'foo.txt'], {}, {synchronously: true}))['foo.txt'] !== 'contents of foo')
     throw 'test 9 failed';
+
+if ((await yowaspRuntimeTest.run(['share/bar/../foo.txt', 'bar.txt'], {}))['bar.txt'] !== 'contents of foo')
+    throw 'test 10 failed (1)';
+if ((await yowaspRuntimeTest.run(['a/b/../../share/bar/cat/../baz.txt', 'bar.txt'], {'a': {'b': {}}}))['bar.txt'] !== 'meow\n')
+    throw 'test 10 failed (2)';
+if ((await yowaspRuntimeTest.run(['share/bar/baz.txt', 'out/../bar.txt'], {'out': {}}))['bar.txt'] !== 'meow\n')
+    throw 'test 10 failed (3)';
+try {
+    await yowaspRuntimeTest.run(['share/foo.txt/../bar/baz.txt'], {}, { stderr: () => {} });
+    throw 'test 10 failed (4)';
+} catch (e) {
+    if (!(e instanceof Exit))
+        throw 'test 10 failed (5)';
+}
