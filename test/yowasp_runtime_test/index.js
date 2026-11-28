@@ -67,3 +67,19 @@ if (!(lines.length === 1 || lines[0] === 'some text'))
 // if used standalone, `await yowaspRuntimeTest.run();` must be invoked first
 if ((yowaspRuntimeTest.run(['share/foo.txt', 'foo.txt'], {}, {synchronously: true}))['foo.txt'] !== 'contents of foo')
     throw 'test 9 failed';
+
+const big = new Uint8Array(4 << 20).map((_, i) => (i * 7) % 251);
+const files11 = await yowaspRuntimeTest.run(['big.bin', 'copy.bin'], {'big.bin': big}, { decodeASCII: false });
+const copy11 = files11['copy.bin'];
+if (!(copy11 instanceof Uint8Array && copy11.length === big.length && copy11.every((byte, i) => byte === big[i])))
+    throw 'test 11 failed (1)';
+if (copy11.buffer.byteLength !== copy11.length)
+    throw 'test 11 failed (2)';
+if (!(files11['big.bin'].length === big.length && big.every((byte, i) => byte === (i * 7) % 251)))
+    throw 'test 11 failed (3)';
+
+const files12 = await yowaspRuntimeTest.run(['share/foo.txt', 'big.bin'], {'big.bin': big}, { decodeASCII: false });
+if (new TextDecoder().decode(files12['big.bin']) !== 'contents of foo')
+    throw 'test 12 failed (1)';
+if (!big.every((byte, i) => byte === (i * 7) % 251))
+    throw 'test 12 failed (2)';
